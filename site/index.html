@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es-CO"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>OpenCredit Colombia</title>
+<style>body{font:1rem/1.6 system-ui,sans-serif;max-width:44rem;margin:auto;padding:1rem;color:#17342d;background:#fafafa}label{display:block;margin-top:1rem}input,button{font:inherit;padding:.65rem;max-width:100%;box-sizing:border-box}input{width:100%}button{background:#145b43;color:white;border:0;margin-top:1rem}button:focus-visible,input:focus-visible{outline:3px solid #b45b00;outline-offset:3px}section{border-top:1px solid #aaa;margin-top:2rem}output{display:block;white-space:pre-line;margin:1rem 0}</style>
+<main><h1>OpenCredit Colombia</h1><p>Compara el costo de un préstamo antes de aceptar. Herramienta educativa gratuita, sin registro. No ofrecemos créditos.</p>
+<form id="credit"><h2>Simula tu crédito</h2>
+<label for="capital">Capital del préstamo (pesos)</label><input id="capital" type="number" min="1" max="100000000000" step="1" required value="1000000">
+<label for="rate">Tasa efectiva anual (%)</label><input id="rate" type="number" min="0" max="1000" step="0.01" required value="0">
+<label for="months">Plazo en meses</label><input id="months" type="number" min="1" max="120" step="1" required value="12">
+<label for="fee">Cargos descontados al desembolsar (pesos)</label><input id="fee" type="number" min="0" max="100000000000" step="1" required value="0">
+<label for="insurance">Seguro mensual (pesos)</label><input id="insurance" type="number" min="0" max="100000000000" step="1" required value="0">
+<button>Calcular</button><output id="result" aria-live="polite"></output></form>
+<p>La tasa inicial de 0% es un ejemplo editable, no una oferta. Cuotas teóricas constantes; no incluye cargos que no hayas indicado. Cálculo preliminar de navegador, pendiente de validación de precisión.</p>
+<section><h2>Antes de endeudarte</h2><p>Comprueba que puedas cubrir alimentación, vivienda, transporte, servicios y emergencias. No pagues anticipos a desconocidos. Consulta las condiciones por escrito.</p><a href="https://www.superfinanciera.gov.co/">Superintendencia Financiera de Colombia</a></section></main>
+<script>
+"use strict";
+const byId=id=>document.getElementById(id);
+const pesos=new Intl.NumberFormat("es-CO",{style:"currency",currency:"COP",maximumFractionDigits:2});
+byId("credit").addEventListener("submit",e=>{
+ e.preventDefault();
+ const [p,a,n,f,s]=["capital","rate","months","fee","insurance"].map(id=>byId(id).valueAsNumber);
+ const out=byId("result");
+ if(![p,a,n,f,s].every(Number.isFinite)||p<=0||f>=p||f<0||s<0||a<0||!Number.isInteger(n)||n<1||n>120){out.textContent="Revisa los valores: los cargos iniciales deben ser menores que el capital.";return;}
+ const i=Math.expm1(Math.log1p(a/100)/12);
+ const q=i===0?p/n:p*i/(-Math.expm1(-n*Math.log1p(i)));
+ const total=(q+s)*n;
+ out.textContent=["Recibes: "+pesos.format(p-f),"Cuota estimada: "+pesos.format(q+s),"Total a pagar: "+pesos.format(total),"Costo total sobre lo recibido: "+pesos.format(total-p+f)].join("\n");
+});
+</script></html>
