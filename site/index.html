@@ -10,7 +10,8 @@
 <label for="insurance">Seguro mensual (pesos)</label><input id="insurance" type="number" min="0" max="100000000000" step="1" required value="0">
 <button>Calcular</button><output id="result" aria-live="polite"></output></form>
 <p>La tasa inicial de 0% es un ejemplo editable, no una oferta. Cuotas teóricas constantes; no incluye cargos que no hayas indicado. Cálculo preliminar de navegador, pendiente de validación de precisión.</p>
-<section><h2>Antes de endeudarte</h2><p>Comprueba que puedas cubrir alimentación, vivienda, transporte, servicios y emergencias. No pagues anticipos a desconocidos. Consulta las condiciones por escrito.</p><a href="https://www.superfinanciera.gov.co/">Superintendencia Financiera de Colombia</a></section></main>
+<section><h2>Antes de endeudarte</h2><p>Comprueba que puedas cubrir alimentación, vivienda, transporte, servicios y emergencias. No pagues anticipos a desconocidos. Consulta las condiciones por escrito.</p><a href="https://www.superfinanciera.gov.co/">Superintendencia Financiera de Colombia</a></section><section><h2>Compara dos préstamos</h2><p>Introduce el dinero que realmente recibirías y el total de todos los pagos. Compara ofertas por el mismo monto neto y plazo.</p><form id="compare"><label for="netA">Oferta A: dinero recibido</label><input id="netA" type="number" min="1" required><label for="totalA">Oferta A: total a pagar</label><input id="totalA" type="number" min="1" required><label for="netB">Oferta B: dinero recibido</label><input id="netB" type="number" min="1" required><label for="totalB">Oferta B: total a pagar</label><input id="totalB" type="number" min="1" required><button>Comparar</button><output id="comparison" aria-live="polite"></output></form></section>
+<section><h2>Antigota: entiende el costo de pagos diarios</h2><p>Calcula cuánto terminarías pagando. No es una recomendación de crédito informal.</p><form id="daily"><label for="received">Dinero recibido</label><input id="received" type="number" min="1" required><label for="dailyPay">Valor de cada pago</label><input id="dailyPay" type="number" min="1" required><label for="payments">Número de pagos</label><input id="payments" type="number" min="1" max="3650" step="1" required><button>Calcular costo</button><output id="dailyResult" aria-live="polite"></output></form><p>Si existen amenazas, prioriza tu seguridad y busca ayuda de las autoridades. No entregues claves ni documentos a desconocidos.</p></section></main>
 <script>
 "use strict";
 const byId=id=>document.getElementById(id);
@@ -24,5 +25,18 @@ byId("credit").addEventListener("submit",e=>{
  const q=i===0?p/n:p*i/(-Math.expm1(-n*Math.log1p(i)));
  const total=(q+s)*n;
  out.textContent=["Recibes: "+pesos.format(p-f),"Cuota estimada: "+pesos.format(q+s),"Total a pagar: "+pesos.format(total),"Costo total sobre lo recibido: "+pesos.format(total-p+f)].join("\n");
+});
+
+byId("compare").addEventListener("submit",e=>{
+ e.preventDefault();
+ const [a,b,c,d]=["netA","totalA","netB","totalB"].map(id=>byId(id).valueAsNumber);
+ if(![a,b,c,d].every(x=>Number.isFinite(x)&&x>0))return;
+ byId("comparison").textContent="Costo A: "+pesos.format(b-a)+"\nCosto B: "+pesos.format(d-c)+"\n"+(a!==c?"Los desembolsos son distintos: no se puede determinar la oferta más conveniente solo con estos datos.":"Verifica también que los plazos sean iguales antes de elegir.");
+});
+byId("daily").addEventListener("submit",e=>{
+ e.preventDefault();
+ const [p,q,n]=["received","dailyPay","payments"].map(id=>byId(id).valueAsNumber);
+ if(![p,q,n].every(x=>Number.isFinite(x)&&x>0)||!Number.isInteger(n)||n>3650)return;
+ byId("dailyResult").textContent="Total pagado: "+pesos.format(q*n)+"\nCosto sobre lo recibido: "+pesos.format(q*n-p)+"\nCosto acumulado: "+((q*n/p-1)*100).toFixed(2)+"% (no es tasa efectiva anual).";
 });
 </script></html>
